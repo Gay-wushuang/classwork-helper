@@ -35,16 +35,16 @@ cd problem-solver
 ```bash
 # Windows
 cd public
-python -m http.server 8000
+python -m http.server 3000
 
 # macOS/Linux
 cd public
-python3 -m http.server 8000
+python3 -m http.server 3000
 ```
 
 ### 3. 访问应用
 
-打开浏览器访问：http://localhost:8000
+打开浏览器访问：http://localhost:3000
 
 ## 📝 使用方法
 
