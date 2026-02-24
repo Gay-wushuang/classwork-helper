@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>解题可视化系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>解题可视化系统</h1>
+            <p>理解问题 · 生成解答 · 可视化推导</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <h2>输入问题</h2>
+                <textarea id="problemInput" placeholder="请输入您的问题，例如：对数组 [5, 2, 9, 1, 5, 6] 进行排序"></textarea>
+                <button id="solveButton">求解并可视化</button>
+            </section>
+
+            <section class="result-section">
+                <h2>解题结果</h2>
+                <div id="solutionOutput"></div>
+            </section>
+
+            <section class="visualization-section">
+                <h2>可视化推导</h2>
+                <div id="animationControls" class="animation-controls">
+                    <button id="playPauseBtn" class="control-btn">播放</button>
+                    <button id="resetBtn" class="control-btn">重置</button>
+                    <button id="prevBtn" class="control-btn">上一步</button>
+                    <button id="nextBtn" class="control-btn">下一步</button>
+                    <div class="speed-control">
+                        <label for="speedSlider">速度: </label>
+                        <input type="range" id="speedSlider" min="0.5" max="3" step="0.5" value="1">
+                        <span id="speedValue">1x</span>
+                    </div>
+                </div>
+                <div id="visualizationContainer"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2026 解题可视化系统 - 基本计算机问题求解工具</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
