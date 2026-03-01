@@ -905,6 +905,8 @@ class ProblemSolver {
       return this.solveTreeNumberingProblem(problem);
     } else if (text.includes('遍历')) {
       return this.solveTreeTraversalProblem(problem);
+    } else if (text.includes('堆') && (text.includes('调整') || text.includes('最大堆') || text.includes('最小堆'))) {
+      return this.solveHeapAdjustmentProblem(problem);
     } else if (text.includes('堆')) {
       return this.solveHeapProblem(problem);
     } else if (text.includes('BST') || text.includes('二叉搜索树')) {
@@ -922,6 +924,75 @@ class ProblemSolver {
       ],
       solution: '树结构问题已分析，需要根据具体类型提供详细解决方案'
     };
+  }
+
+  solveHeapAdjustmentProblem(problem) {
+    const text = problem.originalText;
+    
+    // 提取关键字序列
+    const sequenceMatch = text.match(/\(([^)]+)\)/);
+    
+    if (sequenceMatch) {
+      const sequenceStr = sequenceMatch[1];
+      const sequence = sequenceStr.split(',').map(item => parseInt(item.trim())).filter(item => !isNaN(item));
+      
+      // 构建最大堆
+      const maxHeap = this.buildMaxHeap([...sequence]);
+      const maxHeapStr = maxHeap.join(', ');
+      
+      return {
+        steps: [
+          { id: 1, description: '分析堆调整问题', details: '需要将给定的关键字序列调整为最大堆' },
+          { id: 2, description: '初始序列', details: `原始序列: ${sequence.join(', ')}` },
+          { id: 3, description: '构建最大堆过程', details: this.generateHeapAdjustmentSteps(sequence) },
+          { id: 4, description: '调整结果', details: `调整为最大堆后的序列: ${maxHeapStr}` }
+        ],
+        solution: maxHeapStr,
+        parameters: {
+          type: 'heapAdjustment',
+          originalSequence: sequence,
+          maxHeap: maxHeap
+        }
+      };
+    }
+    
+    return {
+      steps: [
+        { id: 1, description: '识别堆调整问题', details: problem.originalText },
+        { id: 2, description: '分析问题需求', details: '需要将给定的关键字序列调整为最大堆' },
+        { id: 3, description: '构建最大堆', details: '从最后一个非叶子节点开始，自下而上进行调整' },
+        { id: 4, description: '调整结果', details: '生成调整后的最大堆序列' }
+      ],
+      solution: '堆调整问题已分析，需要根据具体序列计算调整结果'
+    };
+  }
+
+  buildMaxHeap(arr) {
+    const n = arr.length;
+    
+    // 从最后一个非叶子节点开始，自下而上调整
+    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+      this.heapify(arr, n, i, 'max');
+    }
+    
+    return arr;
+  }
+
+  generateHeapAdjustmentSteps(arr) {
+    const steps = [];
+    const copy = [...arr];
+    const n = copy.length;
+    
+    steps.push(`初始序列: ${copy.join(', ')}`);
+    
+    // 从最后一个非叶子节点开始，自下而上调整
+    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+      steps.push(`处理节点 ${i} (值: ${copy[i]})`);
+      this.heapify(copy, n, i, 'max');
+      steps.push(`调整后: ${copy.join(', ')}`);
+    }
+    
+    return steps.join('\n');
   }
 
   solveCompleteBinaryTreeProblem(problem) {
@@ -1217,6 +1288,10 @@ class ProblemSolver {
       return this.solveShortestPathProblem(problem);
     } else if (text.includes('最小生成树')) {
       return this.solveMinimumSpanningTreeProblem(problem);
+    } else if (text.includes('邻接表') || text.includes('边结点')) {
+      return this.solveGraphAdjacencyListProblem(problem);
+    } else if (text.includes('度') || text.includes('入度') || text.includes('出度')) {
+      return this.solveGraphDegreeProblem(problem);
     }
     
     return {
@@ -1227,6 +1302,91 @@ class ProblemSolver {
         { id: 4, description: '验证结果', details: '确保解答的正确性' }
       ],
       solution: '图问题已分析，需要根据具体算法提供详细解决方案'
+    };
+  }
+
+  solveGraphDegreeProblem(problem) {
+    const text = problem.originalText;
+    
+    // 提取顶点数
+    const vertexMatch = text.match(/(\d+)个顶点|n个顶点/i);
+    
+    if (vertexMatch) {
+      const hasN = text.includes('n个') || text.includes('N个');
+      const vertexCount = hasN ? 'n' : vertexMatch[1];
+      
+      // 计算有向图中每个顶点的度的最大值
+      // 有向图中，一个顶点的度 = 入度 + 出度
+      // 最大入度：其他n-1个顶点都指向该顶点，所以入度最大为n-1
+      // 最大出度：该顶点指向其他n-1个顶点，所以出度最大为n-1
+      // 因此，度的最大值为 (n-1) + (n-1) = 2n-2
+      const maxDegree = hasN ? '2n-2' : (2 * parseInt(vertexCount) - 2).toString();
+      
+      return {
+        steps: [
+          { id: 1, description: '分析有向图顶点度的概念', details: '有向图中，顶点的度包括入度和出度，度 = 入度 + 出度' },
+          { id: 2, description: '计算最大入度', details: `一个顶点最多可以接收其他${hasN ? 'n-1' : parseInt(vertexCount)-1}个顶点的指向，因此最大入度为${hasN ? 'n-1' : parseInt(vertexCount)-1}` },
+          { id: 3, description: '计算最大出度', details: `一个顶点最多可以指向其他${hasN ? 'n-1' : parseInt(vertexCount)-1}个顶点，因此最大出度为${hasN ? 'n-1' : parseInt(vertexCount)-1}` },
+          { id: 4, description: '计算度的最大值', details: `度的最大值 = 最大入度 + 最大出度 = ${hasN ? 'n-1' : parseInt(vertexCount)-1} + ${hasN ? 'n-1' : parseInt(vertexCount)-1} = ${maxDegree}` }
+        ],
+        solution: maxDegree,
+        parameters: {
+          type: 'degree',
+          vertexCount: vertexCount,
+          maxDegree: maxDegree
+        }
+      };
+    }
+    
+    return {
+      steps: [
+        { id: 1, description: '识别顶点度问题', details: problem.originalText },
+        { id: 2, description: '分析度的概念', details: '在有向图中，顶点的度包括入度和出度' },
+        { id: 3, description: '计算最大度', details: '根据顶点数计算每个顶点的最大可能度' },
+        { id: 4, description: '验证结果', details: '确保计算的正确性' }
+      ],
+      solution: '顶点度问题已分析，需要根据具体参数计算最大度'
+    };
+  }
+
+  solveGraphAdjacencyListProblem(problem) {
+    const text = problem.originalText;
+    
+    // 提取顶点数
+    const vertexMatch = text.match(/(\d+)个顶点|n个顶点/i);
+    
+    if (vertexMatch) {
+      const hasN = text.includes('n个') || text.includes('N个');
+      const vertexCount = hasN ? 'n' : vertexMatch[1];
+      
+      // 计算无向图邻接表的最大边结点数
+      // 无向图中，每条边在邻接表中存储两次，所以最大边数是 n*(n-1)/2，边结点数是 2 * n*(n-1)/2 = n*(n-1)
+      const maxEdgeNodes = hasN ? 'n(n-1)' : (parseInt(vertexCount) * (parseInt(vertexCount) - 1)).toString();
+      
+      return {
+        steps: [
+          { id: 1, description: '分析无向图邻接表特性', details: '无向图的每条边在邻接表中会被存储两次，每个顶点的邻接表中存储与它相连的顶点' },
+          { id: 2, description: '计算最大边数', details: `n个顶点的无向图最多有n(n-1)/2条边` },
+          { id: 3, description: '计算边结点数', details: `每条边在邻接表中存储两次，因此最多有${hasN ? 'n(n-1)' : maxEdgeNodes}个边结点` },
+          { id: 4, description: '验证结果', details: `当图是完全无向图时，边数达到最大值，邻接表中的边结点数也达到最大值` }
+        ],
+        solution: maxEdgeNodes,
+        parameters: {
+          type: 'adjacencyList',
+          vertexCount: vertexCount,
+          maxEdgeNodes: maxEdgeNodes
+        }
+      };
+    }
+    
+    return {
+      steps: [
+        { id: 1, description: '识别邻接表问题', details: problem.originalText },
+        { id: 2, description: '分析邻接表特性', details: '邻接表是图的一种存储方式，每个顶点对应一个链表，存储与它相连的顶点' },
+        { id: 3, description: '计算边结点数', details: '根据顶点数和图的类型计算最大边结点数' },
+        { id: 4, description: '验证结果', details: '确保计算的正确性' }
+      ],
+      solution: '邻接表问题已分析，需要根据具体参数计算边结点数'
     };
   }
 
